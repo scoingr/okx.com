@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OKX ROOT — JOKER 16K REALTIME ULTRA</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;font-size:calc(10px + .35vw)}
+:root{
+ --bg:#020508;--panel:#0a0f14;--grid:#151c23;
+ --fg:#e6edf3;--muted:#8b98a5;
+ --okx:#00e5a8;--warn:#ff3b3b;--amber:#ffb300;
+}
+body{background:var(--bg);color:var(--fg);font-family:'Share Tech Mono',monospace;overflow:hidden}
+
+/* ===== LAYOUT ===== */
+.top{display:grid;grid-template-rows:90px 80px;border-bottom:3px solid var(--grid)}
+.brand,.power{padding:16px 30px}
+.brand{display:flex;gap:30px;align-items:center;background:var(--panel)}
+.logo{display:grid;grid-template-columns:repeat(2,32px);grid-template-rows:repeat(2,32px);gap:8px}
+.logo span{background:var(--okx);box-shadow:0 0 30px rgba(0,229,168,.7)}
+.title{font-size:2.2rem;color:var(--okx);letter-spacing:.35rem}
+.joker{font-size:1.4rem;color:var(--okx)}
+.timebox{margin-left:auto;display:grid;grid-template-columns:repeat(6,1fr);gap:26px;text-align:right}
+.time span{font-size:1.7rem;color:var(--okx)}
+
+.power{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;background:#060a0f}
+.power button{background:#0c1218;border:3px solid var(--grid);color:#fff;font-size:1.1rem;padding:14px}
+.power .danger{border-color:#402}
+.power .active{background:rgba(255,59,59,.25);border-color:var(--warn);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.4}}
+
+.main{display:grid;grid-template-columns:3fr 4fr 5fr;height:calc(100% - 170px)}
+
+/* ===== COINS ===== */
+.coins{display:grid;grid-template-columns:repeat(4,1fr)}
+.coin{border:2px solid var(--grid);padding:18px;background:linear-gradient(#0b1016,#070b10)}
+.coin h2{color:var(--okx);font-size:1.5rem}
+.ok{color:var(--okx)} .warn{color:var(--warn)}
+
+/* ===== MAP ===== */
+.map{position:relative;border-left:3px solid var(--grid);border-right:3px solid var(--grid);padding:20px}
+.region{position:absolute;padding:10px 14px;border:2px solid var(--grid);background:#0b0f14}
+.na{top:30%;left:18%}.eu{top:25%;left:45%}.as{top:35%;left:70%}.sea{top:55%;left:75%}
+
+/* ===== OPS ===== */
+.ops{display:grid;grid-template-rows:repeat(8,1fr)}
+.panel{border-bottom:3px solid var(--grid);padding:16px}
+.panel h3{color:var(--okx);margin-bottom:6px}
+.metric{display:flex;justify-content:space-between;font-size:1.05rem}
+
+/* ===== TICKER ===== */
+.ticker{
+ position:fixed;bottom:0;left:0;right:0;height:42px;
+ background:var(--panel);border-top:3px solid var(--grid);
+ display:flex;align-items:center;padding:0 30px;font-size:1.2rem
+}
+.ticker span{color:var(--okx)}
+</style>
+</head>
+
+<body>
+
+<div class="top">
+ <div class="brand">
+  <div class="logo"><span></span><span></span><span></span><span></span></div>
+  <div>
+   <div class="title">OKX EXCHANGE</div>
+   <div>ROOT USER</div>
+   <div class="joker">JOKER</div>
+  </div>
+
+  <div class="timebox">
+   <div class="time">UTC<br><span id="utc"></span></div>
+   <div class="time">VIETNAM<br><span id="vn"></span></div>
+   <div class="time">NEW YORK<br><span id="ny"></span></div>
+   <div class="time">LONDON<br><span id="ld"></span></div>
+   <div class="time">HONG KONG<br><span id="hk"></span></div>
+   <div class="time">FUNDING<br><span id="fd"></span></div>
+  </div>
+ </div>
+
+ <div class="power">
+  <button class="danger">GLOBAL HALT</button>
+  <button class="danger">EMERGENCY</button>
+  <button class="danger">WITHDRAW FREEZE</button>
+  <button>RISK OVERRIDE</button>
+  <button class="danger">ROOT GODMODE</button>
+ </div>
+</div>
+
+<div class="main">
+ <div class="coins" id="coins"></div>
+
+ <div class="map">
+  <div class="region na">NA · $48B</div>
+  <div class="region eu">EU · $32B</div>
+  <div class="region as">ASIA · $76B</div>
+  <div class="region sea">SEA · $18B</div>
+ </div>
+
+ <div class="ops">
+  <div class="panel" id="risk"></div>
+  <div class="panel" id="match"></div>
+  <div class="panel" id="sec"></div>
+  <div class="panel" id="sys"></div>
+  <div class="panel" id="liq"></div>
+  <div class="panel" id="micro"></div>
+  <div class="panel" id="net"></div>
+  <div class="panel" id="audit"></div>
+ </div>
+</div>
+
+<div class="ticker">
+ <span>[ROOT LIVE]</span>&nbsp; Exchange realtime monitoring · Awaiting JOKER command
+</div>
+
+<script>
+const pad=n=>n<10?"0"+n:n;
+const r=(a,b)=>Math.random()*(b-a)+a;
+const H=3600000;
+
+/* ===== TIME (FIXED, REALTIME) ===== */
+setInterval(()=>{
+ const now=new Date();
+ const utcH=now.getUTCHours(), m=now.getUTCMinutes(), s=now.getUTCSeconds();
+ utc.textContent=`${pad(utcH)}:${pad(m)}:${pad(s)}`;
+
+ const vnT=new Date(now.getTime()+7*H);
+ vn.textContent=`${pad(vnT.getUTCHours())}:${pad(vnT.getUTCMinutes())}:${pad(vnT.getUTCSeconds())}`;
+
+ const nyT=new Date(now.getTime()-5*H);
+ ny.textContent=`${pad(nyT.getUTCHours())}:${pad(nyT.getUTCMinutes())}`;
+
+ const ldT=new Date(now.getTime());
+ ld.textContent=`${pad(utcH)}:${pad(m)}`;
+
+ const hkT=new Date(now.getTime()+8*H);
+ hk.textContent=`${pad(hkT.getUTCHours())}:${pad(hkT.getUTCMinutes())}`;
+
+ const next=[0,8,16,24].find(h=>h>utcH)||24;
+ const remain=(next*H)-(utcH*H+m*60000+s*1000);
+ fd.textContent=`${pad(Math.floor(remain/60000))}:${pad(Math.floor(remain/1000)%60)}`;
+},1000);
+
+/* ===== COINS ===== */
+const coins=["BTC","ETH","SOL","BNB","XRP","DOGE","ADA","AVAX","LINK","OP","ARB","SUI"];
+const box=document.getElementById("coins");
+coins.forEach(()=>box.appendChild(document.createElement("div")).className="coin");
+setInterval(()=>{
+ [...box.children].forEach((c,i)=>{
+  c.innerHTML=`<h2>${coins[i]}/USDT</h2>
+  PRICE <span class="ok">$${r(1,65000).toFixed(2)}</span><br>
+  FUND ${(r(-.01,.01)*100).toFixed(4)}%<br>
+  OI ${(r(300,2400)|0)}M<br>
+  VOL ${(r(1,60)).toFixed(2)}B`;
+ });
+},1200);
+
+/* ===== OPS PANELS ===== */
+setInterval(()=>{
+ risk.innerHTML=`<h3>RISK ENGINE</h3>
+ <div class="metric">Risk Score<span>${r(18,62).toFixed(1)}%</span></div>
+ <div class="metric">Volatility<span>${r(22,85).toFixed(1)}</span></div>
+ <div class="metric">Liquidation<span>$${r(40,520).toFixed(0)}M</span></div>
+ <div class="metric">STATUS<span class="ok">STABLE</span></div>`;
+},1000);
+
+setInterval(()=>{
+ match.innerHTML=`<h3>MATCHING CORE</h3>
+ <div class="metric">Latency<span>${r(16,58).toFixed(1)} ms</span></div>
+ <div class="metric">Orders/s<span>${r(150,650)|0}</span></div>
+ <div class="metric">Queue<span>${r(2000,16000)|0}</span></div>
+ <div class="metric">Failed<span>${r(0,4)|0}</span></div>`;
+},900);
+
+setInterval(()=>{
+ sec.innerHTML=`<h3>SECURITY CORE</h3>
+ <div class="metric">Auth/min<span>${r(3000,16000)|0}</span></div>
+ <div class="metric">Failed<span>${r(0,18)|0}</span></div>
+ <div class="metric">DDoS<span>${r(6,52).toFixed(1)}%</span></div>
+ <div class="metric">Firewall<span class="ok">ACTIVE</span></div>`;
+},1100);
+
+setInterval(()=>{
+ sys.innerHTML=`<h3>SYSTEM CORE</h3>
+ <div class="metric">CPU<span>${r(48,94).toFixed(1)}%</span></div>
+ <div class="metric">RAM<span>${r(58,96).toFixed(1)}%</span></div>
+ <div class="metric">NET<span>${r(300,1800).toFixed(0)} Mb/s</span></div>
+ <div class="metric">DISK<span>${r(120,420).toFixed(0)} IOPS</span></div>`;
+},1300);
+
+setInterval(()=>{
+ liq.innerHTML=`<h3>LIQUIDATION ENGINE</h3>
+ <div class="metric">Long Liq<span>$${r(30,420).toFixed(0)}M</span></div>
+ <div class="metric">Short Liq<span>$${r(30,420).toFixed(0)}M</span></div>
+ <div class="metric">Cascade Risk<span>${r(10,72).toFixed(1)}%</span></div>
+ <div class="metric">Dominant<span class="warn">LONG</span></div>`;
+},950);
+
+setInterval(()=>{
+ micro.innerHTML=`<h3>MARKET MICROSTRUCTURE</h3>
+ <div class="metric">Spread<span>${r(.2,3).toFixed(2)} bps</span></div>
+ <div class="metric">Buy/Sell<span>${r(.6,1.9).toFixed(2)}</span></div>
+ <div class="metric">Aggressive<span>${r(38,78).toFixed(1)}%</span></div>
+ <div class="metric">Slippage<span>${r(.2,2).toFixed(2)}</span></div>`;
+},1050);
+
+setInterval(()=>{
+ net.innerHTML=`<h3>NETWORK CORE</h3>
+ <div class="metric">Packets/s<span>${r(120000,980000)|0}</span></div>
+ <div class="metric">Drop Rate<span>${r(.01,.8).toFixed(2)}%</span></div>
+ <div class="metric">RTT<span>${r(12,68).toFixed(1)} ms</span></div>
+ <div class="metric">Route<span class="ok">OPTIMAL</span></div>`;
+},1000);
+
+setInterval(()=>{
+ audit.innerHTML=`<h3>COMPLIANCE / AUDIT</h3>
+ <div class="metric">KYC/min<span>${r(80,420)|0}</span></div>
+ <div class="metric">AML Flags<span>${r(0,6)|0}</span></div>
+ <div class="metric">Frozen Acc<span>${r(0,4)|0}</span></div>
+ <div class="metric">Audit<span class="ok">SEALED</span></div>`;
+},1200);
+</script>
+
+</body>
+</html>
